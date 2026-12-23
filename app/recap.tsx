@@ -11,6 +11,7 @@ type Item={date:string;state:string;detail:string;workday:boolean};
 const currentMonth=()=>jakartaDate().slice(0,7);
 const monthRange=(month:string)=>{const [year,value]=month.split('-').map(Number);const last=new Date(year,value,0).getDate();return{from:`${month}-01`,to:`${month}-${String(last).padStart(2,'0')}`,last}};
 const monthLabel=(month:string)=>new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(`${month}-15T12:00:00`));
+const dateLabel=(date:string)=>{const value=new Date(`${date}T12:00:00+07:00`);const weekday=new Intl.DateTimeFormat('id-ID',{weekday:'long',timeZone:'Asia/Jakarta'}).format(value);return `${weekday}, ${date.slice(8,10)}-${date.slice(5,7)}-${date.slice(0,4)}`};
 
 export default function Recap(){
  const [month,setMonth]=useState(currentMonth);
@@ -92,7 +93,7 @@ export default function Recap(){
    const incomplete=x.state.startsWith('Belum absen');
    const complete=x.state==='Absensi lengkap';
    return <Pressable key={x.date} disabled={!x.workday} style={[s.card,!x.workday&&s.nonWorkday]} onPress={()=>router.push({pathname:'/attendance',params:{date:x.date}})}>
-    <View style={s.left}><Text style={s.date}>{x.date}</Text><Text style={s.detail}>{x.detail}</Text></View>
+    <View style={s.left}><Text style={s.date}>{dateLabel(x.date)}</Text><Text style={s.detail}>{x.detail}</Text></View>
     <View style={s.right}><Text style={[s.state,noInfo&&s.noInfo,incomplete&&s.incomplete,complete&&s.complete,!x.workday&&s.off]}>{x.state}</Text>{x.workday&&<Text style={s.open}>Lengkapi / Edit ›</Text>}</View>
    </Pressable>
   })}
